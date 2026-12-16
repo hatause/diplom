@@ -1,3 +1,4 @@
+import { storage } from '@/store/storage';
 export interface AttemptProgress {
   answers: Record<string, string | string[] | null>;
   timeSpent: Record<string, number>;
@@ -11,7 +12,7 @@ export function attemptDraftKey(userId: string, attemptId: string): string {
 
 export function readAttemptDraft(key: string, questionIds: string[]): AttemptProgress | null {
   try {
-    const value = JSON.parse(localStorage.getItem(key) || 'null');
+    const value = JSON.parse(storage.getItem(key) || 'null');
     if (!value || !Number.isInteger(value.currentIdx) || !Number.isInteger(value.elapsed) || value.elapsed < 0) return null;
     if (!value.answers || typeof value.answers !== 'object' || Array.isArray(value.answers)) return null;
     if (!value.timeSpent || typeof value.timeSpent !== 'object' || Array.isArray(value.timeSpent)) return null;
@@ -24,5 +25,5 @@ export function readAttemptDraft(key: string, questionIds: string[]): AttemptPro
 
 export function clearAttemptDraft(key: string | null): void {
   if (!key) return;
-  try { localStorage.removeItem(key); } catch { /* A completed attempt is still authoritative on the server. */ }
+  storage.removeItem(key);
 }

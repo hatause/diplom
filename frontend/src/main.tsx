@@ -5,7 +5,9 @@ import App from './App';
 import '@fontsource-variable/inter';
 import './styles/globals.css';
 import './styles/companion.css';
-import './styles/warm-glass.css';
+import '@fontsource-variable/manrope';
+import './styles/workspace.css';
+import './styles/landing.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

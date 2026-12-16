@@ -8,5 +8,4 @@ python-dotenv==1.2.3
 bcrypt==5.0.0
 email-validator==2.3.0
 python-multipart==0.0.32
-json-repair==0.63.4
 httpx==0.28.1

@@ -4,8 +4,24 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Aituto — уроки, домашние задания и школьная навигация в одном месте." />
+    <script>
+      // The application shell also serves /login and the private workspace.
+      if (location.pathname === '/') {
+        const art = document.createElement('link');
+        art.rel = 'preload';
+        art.as = 'image';
+        art.fetchPriority = 'high';
+        const mobile = matchMedia('(max-width: 760px)').matches;
+        art.type = mobile ? 'image/avif' : 'image/webp';
+        art.href = mobile ? '/orbit-small.avif' : '/orbit.webp';
+        document.head.append(art);
+      }
+    </script>
     <link rel="icon" type="image/svg+xml" href="/aituto.svg" />
-    <meta name="theme-color" content="#f8f5f0" />
+    <meta name="theme-color" content="#f8f9fc" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Aituto — AI School Companion" />
+    <meta property="og:description" content="Aituto — уроки, домашние задания и школьная навигация в одном месте." />
     <title>Aituto — AI School Companion</title>
   </head>
   <body>

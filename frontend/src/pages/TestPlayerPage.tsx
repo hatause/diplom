@@ -1,3 +1,4 @@
+import { storage } from '@/store/storage';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { api } from '@/api/client';
@@ -86,8 +87,7 @@ export function TestPlayerPage() {
 
   const cacheProgress = useCallback((progress: AttemptProgress) => {
     if (!draftKey || restoredDraftKey.current !== draftKey) return;
-    try { localStorage.setItem(draftKey, JSON.stringify(progress)); }
-    catch { toast.error('Браузер не сохраняет черновик. Не закрывайте тест до сохранения на сервере.', { id: 'test-draft' }); }
+    if (!storage.setItem(draftKey, JSON.stringify(progress))) { toast.error('Браузер не сохраняет черновик. Не закрывайте тест до сохранения на сервере.', { id: 'test-draft' }); }
   }, [draftKey]);
 
   // Save every edit locally; a quick reload must not depend on the 30-second API interval.

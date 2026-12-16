@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '@/api/client';
 import { errorText } from '@/api/companion';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Brain, Loader2, Sparkles, ChevronDown, Zap, CheckCircle2, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -21,6 +21,7 @@ const questionTypes = [
 ];
 
 export function TestGeneratePage() {
+  const reduceMotion = useReducedMotion();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const preSelectedSubject = searchParams.get('subjectId') || '';
@@ -162,8 +163,8 @@ export function TestGeneratePage() {
               return (
                 <motion.button
                   key={d.value}
-                  whileHover={{ scale: 1.04 }}
-                  whileTap={{ scale: 0.97 }}
+                  whileHover={reduceMotion ? undefined : { scale: 1.04 }}
+                  whileTap={reduceMotion ? undefined : { scale: 0.97 }}
                   onClick={() => setForm(f => ({ ...f, difficulty: d.value }))}
                   style={{
                     padding: '14px 10px', borderRadius: 16, textAlign: 'center',
@@ -190,8 +191,8 @@ export function TestGeneratePage() {
               return (
                 <motion.button
                   key={n}
-                  whileHover={{ scale: 1.06 }}
-                  whileTap={{ scale: 0.95 }}
+                  whileHover={reduceMotion ? undefined : { scale: 1.06 }}
+                  whileTap={reduceMotion ? undefined : { scale: 0.95 }}
                   onClick={() => setForm(f => ({ ...f, questionCount: n }))}
                   style={{
                     padding: '10px 20px', borderRadius: 14,
@@ -219,8 +220,8 @@ export function TestGeneratePage() {
               return (
                 <motion.button
                   key={t.value}
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.97 }}
+                  whileHover={reduceMotion ? undefined : { scale: 1.03 }}
+                  whileTap={reduceMotion ? undefined : { scale: 0.97 }}
                   onClick={() => toggleType(t.value)}
                   style={{
                     padding: '14px 16px', borderRadius: 14,
@@ -243,8 +244,8 @@ export function TestGeneratePage() {
 
         {/* Generate */}
         <motion.button
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
+          whileHover={reduceMotion ? undefined : { scale: 1.02 }}
+          whileTap={reduceMotion ? undefined : { scale: 0.98 }}
           onClick={handleGenerate}
           disabled={generating || !form.subjectId || form.questionTypes.length === 0}
           className="btn-gradient"

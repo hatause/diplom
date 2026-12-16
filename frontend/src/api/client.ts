@@ -1,3 +1,4 @@
+import { storage } from '@/store/storage';
 import axios from 'axios';
 
 const BASE_URL = import.meta.env.VITE_API_URL || '/api/v1';
@@ -10,7 +11,7 @@ export const api = axios.create({
 
 // Request interceptor — attach token
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('aitutor-token');
+  const token = storage.getItem('aitutor-token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -50,13 +51,13 @@ api.interceptors.response.use(
       try {
         const { data } = await axios.post(`${BASE_URL}/auth/refresh`, {}, { withCredentials: true });
         const newToken = data.data.accessToken;
-        localStorage.setItem('aitutor-token', newToken);
+        storage.setItem('aitutor-token', newToken);
         processQueue(null, newToken);
         originalRequest.headers.Authorization = `Bearer ${newToken}`;
         return api(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError, null);
-        localStorage.removeItem('aitutor-token');
+        storage.removeItem('aitutor-token');
         window.location.href = '/login';
         return Promise.reject(refreshError);
       } finally {

@@ -1,7 +1,10 @@
 import { PcLabCard } from '@/features/pc-lab/PcLabCard';
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useRef, useState } from 'react';
+import { useLandingMotion } from './useLandingMotion';
+import { Link } from 'react-router-dom';
 import {
+  Menu,
+  X,
   ArrowDown,
   ArrowUpRight,
   ArrowRight,
@@ -16,66 +19,80 @@ import {
   Globe2,
   CheckCheck,
   Plus,
-} from "lucide-react";
-import { useAuthStore } from "@/store/auth.store";
-import { useThemeStore } from "@/store/theme.store";
+} from 'lucide-react';
+import { useAuthStore } from '@/store/auth.store';
+import { useThemeStore } from '@/store/theme.store';
 
 const examples = [
   {
-    label: "Разобраться",
-    title: "Сложная тема. Простыми словами.",
-    prompt: "Что такое Absolutismus? Объясни по-русски.",
-    heading: "Вся власть — у монарха.",
-    text: "Absolutismus (абсолютизм) — форма правления, при которой верховная власть сосредоточена в руках монарха.",
-    note: "Представь государство, в котором главные решения принимает один правитель. Это поможет запомнить суть.",
-    route: "/ai-tutor",
-    tag: "История · 8 класс",
+    label: 'Разобраться',
+    title: 'Сложная тема. Простыми словами.',
+    prompt: 'Что такое Absolutismus? Объясни по-русски.',
+    heading: 'Вся власть — у монарха.',
+    text: 'Absolutismus (абсолютизм) — форма правления, при которой верховная власть сосредоточена в руках монарха.',
+    note: 'Представь государство, в котором главные решения принимает один правитель. Это поможет запомнить суть.',
+    route: '/ai-tutor',
+    tag: 'История · 8 класс',
   },
   {
-    label: "Решить задание",
-    title: "Понять каждый шаг решения.",
-    prompt: "Как решить уравнение 3x + 6 = 21?",
-    heading: "Давай найдём x вместе.",
-    text: "Сначала вычтем 6 из обеих частей: 3x = 15. Теперь разделим обе части на 3. Получаем x = 5.",
-    note: "Проверим: 3 × 5 + 6 = 21. Обе части равны — решение верное.",
-    route: "/homework",
-    tag: "Математика · 6 класс",
+    label: 'Решить задание',
+    title: 'Понять каждый шаг решения.',
+    prompt: 'Как решить уравнение 3x + 6 = 21?',
+    heading: 'Давай найдём x вместе.',
+    text: 'Сначала вычтем 6 из обеих частей: 3x = 15. Теперь разделим обе части на 3. Получаем x = 5.',
+    note: 'Проверим: 3 × 5 + 6 = 21. Обе части равны — решение верное.',
+    route: '/homework',
+    tag: 'Математика · 6 класс',
   },
   {
-    label: "Запомнить",
-    title: "Маленькие карточки. Большая польза.",
-    prompt: "Помоги запомнить, что такое фотосинтез.",
-    heading: "Как растения получают энергию?",
-    text: "Во время фотосинтеза растения используют свет, воду и углекислый газ, чтобы образовать органические вещества. При этом выделяется кислород.",
-    note: "Сначала попробуй ответить сам. Затем переверни карточку и отметь, что уже знаешь.",
-    route: "/flashcards",
-    tag: "Биология · Карточки",
+    label: 'Запомнить',
+    title: 'Маленькие карточки. Большая польза.',
+    prompt: 'Помоги запомнить, что такое фотосинтез.',
+    heading: 'Как растения получают энергию?',
+    text: 'Во время фотосинтеза растения используют свет, воду и углекислый газ, чтобы образовать органические вещества. При этом выделяется кислород.',
+    note: 'Сначала попробуй ответить сам. Затем переверни карточку и отметь, что уже знаешь.',
+    route: '/flashcards',
+    tag: 'Биология · Карточки',
   },
   {
-    label: "Проверить себя",
-    title: "Ошибки — тоже часть обучения.",
-    prompt: "Проверь, как я разобрался в дробях.",
-    heading: "Что больше: ½ или ¼?",
-    text: "Если разделить одинаковые пироги на 2 и на 4 части, половинка будет больше четвертинки. Поэтому ½ > ¼.",
-    note: "После каждого вопроса — объяснение. В конце — результат и темы, которые стоит повторить.",
-    route: "/quiz",
-    tag: "Математика · Викторина",
+    label: 'Проверить себя',
+    title: 'Ошибки — тоже часть обучения.',
+    prompt: 'Проверь, как я разобрался в дробях.',
+    heading: 'Что больше: ½ или ¼?',
+    text: 'Если разделить одинаковые пироги на 2 и на 4 части, половинка будет больше четвертинки. Поэтому ½ > ¼.',
+    note: 'После каждого вопроса — объяснение. В конце — результат и темы, которые стоит повторить.',
+    route: '/quiz',
+    tag: 'Математика · Викторина',
   },
 ];
 
 export function LandingPage() {
   const { isAuthenticated } = useAuthStore();
   const { theme, toggle } = useThemeStore();
-  const [selected, setSelected] = useState(0);
+  const { root, selected, setSelected } = useLandingMotion(examples.length);
+  const [menu, setMenu] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const example = examples[selected];
-  const start = isAuthenticated ? "/dashboard" : "/register";
-  const studyLink = (path: string) => (isAuthenticated ? path : "/register");
+  const start = isAuthenticated ? '/dashboard' : '/register';
+  const studyLink = (path: string) => (isAuthenticated ? path : '/register');
 
   return (
-    <div className="warm-landing">
-      <div className="ambient-light ambient-one" aria-hidden="true" />
-      <div className="ambient-light ambient-two" aria-hidden="true" />
-      <header className="warm-nav glass-surface">
+    <div className="warm-landing" ref={root}>
+      <a href="#main-content" className="skip-link">
+        Перейти к содержимому
+      </a>
+      <header
+        className="warm-nav"
+        onKeyDown={(e) => {
+          if (menu && e.key === 'Escape') {
+            setMenu(false);
+            menuButton.current?.focus();
+          }
+        }}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setMenu(false);
+        }}
+      >
         <Link className="warm-wordmark" to="/" aria-label="Aituto — главная">
           <span className="logo-flower" aria-hidden="true">
             <i />
@@ -85,7 +102,23 @@ export function LandingPage() {
           </span>
           aituto<span className="logo-period">.</span>
         </Link>
-        <nav className="warm-nav-links" aria-label="Разделы главной">
+        <button
+          ref={menuButton}
+          className="menu-toggle icon-button"
+          aria-label={menu ? 'Закрыть меню' : 'Открыть меню'}
+          aria-expanded={menu}
+          aria-controls="landing-nav"
+          onClick={() => setMenu(!menu)}
+        >
+          {menu ? <X /> : <Menu />}
+        </button>
+        <nav
+          id="landing-nav"
+          data-open={menu}
+          onClick={() => setMenu(false)}
+          className="warm-nav-links"
+          aria-label="Разделы главной"
+        >
           <a href="#possibilities">Возможности</a>
           <a href="#how-it-works">Как это работает</a>
           <Link to="/pc-lab">3D Тренажёр ПК и ОС</Link>
@@ -94,44 +127,33 @@ export function LandingPage() {
           <button
             className="icon-button theme-switch"
             onClick={toggle}
-            aria-label={
-              theme === "dark"
-                ? "Включить светлую тему"
-                : "Включить тёмную тему"
-            }
+            aria-label={theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему'}
           >
-            {theme === "dark" ? <Sun size={19} /> : <Moon size={19} />}
+            {theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
           </button>
-          <Link
-            className="warm-nav-login"
-            to={isAuthenticated ? "/dashboard" : "/login"}
-          >
-            {isAuthenticated ? "В приложение" : "Войти"}
+          <Link className="warm-nav-login" to={isAuthenticated ? '/dashboard' : '/login'}>
+            {isAuthenticated ? 'В приложение' : 'Войти'}
             <ArrowUpRight size={17} />
           </Link>
         </div>
       </header>
 
-      <main>
+      <main tabIndex={-1} id="main-content">
         <section className="warm-hero">
           <div className="hero-editorial">
             <span className="warm-kicker">
               <span className="tiny-star" /> ТВОЙ AI SCHOOL COMPANION
             </span>
-            <h1>
-              Учёба,
-              <br />в которой
-              <br />
-              <span>всё понятно.</span>
+            <h1 aria-label="Учёба, в которой всё понятно.">
+              <span>Учёба,</span> <span>в которой</span> <span>всё понятно.</span>
             </h1>
             <p className="hero-intro">
               От первого «почему?» до уверенного «я понял».
-              <br className="desktop-break" /> Твой AI-помощник для учёбы и
-              школьного дня.
+              <br className="desktop-break" /> Твой AI-помощник для учёбы и школьного дня.
             </p>
             <div className="hero-actions">
               <Link className="warm-button" to={start}>
-                Начать свой путь{" "}
+                Начать свой путь{' '}
                 <span>
                   <ArrowUpRight size={20} />
                 </span>
@@ -148,22 +170,13 @@ export function LandingPage() {
             </div>
           </div>
 
-          <div
-            className="hero-sculpture"
-            aria-label="Учебное пространство Aituto"
-          >
-            <div className="sculpture-halo" aria-hidden="true" />
-            <div className="sculpture-orbit" aria-hidden="true" />
-            <div className="glass-blossom" aria-hidden="true">
-              <div className="glass-petal petal-1" />
-              <div className="glass-petal petal-2" />
-              <div className="glass-petal petal-3" />
-              <div className="glass-petal petal-4" />
-              <div className="glass-petal petal-5" />
-              <div className="glass-petal petal-6" />
-              <div className="blossom-heart">
-                <Sparkles size={38} strokeWidth={1.2} />
-              </div>
+          <div className="hero-sculpture" role="group" aria-label="Учебное пространство Aituto">
+            <div className="orbit-parallax" aria-hidden="true">
+              <picture>
+                <source media="(max-width: 760px)" type="image/avif" srcSet="/orbit-small.avif" />
+                <source media="(max-width: 760px)" srcSet="/orbit-small.webp" />
+                <img src="/orbit.webp" width="800" height="800" fetchPriority="high" alt="" decoding="sync" />
+              </picture>
             </div>
             <div className="floating-note note-question glass-surface">
               <span className="note-avatar">
@@ -188,10 +201,7 @@ export function LandingPage() {
                 Сложное становится понятным.
               </div>
             </div>
-            <Link
-              to={studyLink("/notes")}
-              className="floating-note note-saved glass-surface"
-            >
+            <Link to={studyLink('/notes')} className="floating-note note-saved glass-surface">
               <span className="saved-icon">
                 <CheckCheck size={20} />
               </span>
@@ -202,9 +212,7 @@ export function LandingPage() {
               </span>
               <ArrowUpRight size={16} />
             </Link>
-            <span className="sculpture-label">
-              MADE FOR YOUR NEXT DISCOVERY
-            </span>
+            <span className="sculpture-label">MADE FOR YOUR NEXT DISCOVERY</span>
           </div>
         </section>
 
@@ -232,7 +240,7 @@ export function LandingPage() {
           </div>
         </div>
 
-        <PcLabCard preview/>
+        <PcLabCard preview />
         <section id="possibilities" className="warm-features">
           <div className="section-editorial">
             <span className="warm-kicker">01 / ВОЗМОЖНОСТИ</span>
@@ -250,10 +258,7 @@ export function LandingPage() {
             </div>
           </div>
           <div className="feature-bento">
-            <Link
-              to={studyLink("/ai-tutor")}
-              className="bento-card bento-tutor glass-surface"
-            >
+            <Link to={studyLink('/ai-tutor')} className="bento-card bento-tutor glass-surface">
               <div className="bento-top">
                 <span className="feature-number">01</span>
                 <span className="round-arrow">
@@ -281,10 +286,7 @@ export function LandingPage() {
                 </p>
               </div>
             </Link>
-            <Link
-              to={studyLink("/flashcards")}
-              className="bento-card bento-practice glass-surface"
-            >
+            <Link to={studyLink('/flashcards')} className="bento-card bento-practice glass-surface">
               <div className="bento-top">
                 <span className="feature-number">02</span>
                 <span className="round-arrow">
@@ -312,10 +314,7 @@ export function LandingPage() {
                 </p>
               </div>
             </Link>
-            <Link
-              to={studyLink("/dashboard")}
-              className="bento-card bento-school glass-surface"
-            >
+            <Link to={studyLink('/dashboard')} className="bento-card bento-school glass-surface">
               <div className="bento-top">
                 <span className="feature-number">03</span>
                 <span className="round-arrow">
@@ -345,116 +344,122 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section id="how-it-works" className="warm-demo">
-          <div className="demo-editorial">
-            <span className="warm-kicker">02 / УЧЁБА БЕЗ ЛИШНЕГО ШУМА</span>
-            <h2>
-              Твой вопрос.
-              <br />
-              Твой маленький
-              <br />
-              <em>прорыв.</em>
-            </h2>
-            <p>
-              Иногда достаточно другого объяснения,
-              <br />
-              чтобы всё встало на свои места.
-            </p>
+        <div className="demo-track" id="how-it-works">
+          <section className="warm-demo" aria-label="Как это работает">
+            <div className="demo-editorial">
+              <span className="warm-kicker">02 / УЧЁБА БЕЗ ЛИШНЕГО ШУМА</span>
+              <h2>
+                Твой вопрос.
+                <br />
+                Твой маленький
+                <br />
+                <em>прорыв.</em>
+              </h2>
+              <p>
+                Иногда достаточно другого объяснения,
+                <br />
+                чтобы всё встало на свои места.
+              </p>
+              <div className="demo-tabs" role="tablist" aria-label="Примеры учебных режимов">
+                {examples.map((item, i) => (
+                  <button
+                    key={item.label}
+                    type="button"
+                    role="tab"
+                    id={`mode-tab-${i}`}
+                    aria-controls="mode-example"
+                    aria-selected={selected === i}
+                    tabIndex={selected === i ? 0 : -1}
+                    onClick={() => setSelected(i)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Home' || e.key === 'End') {
+                        e.preventDefault();
+                        const next = e.key === 'Home' ? 0 : examples.length - 1;
+                        setSelected(next);
+                        document.getElementById(`mode-tab-${next}`)?.focus();
+                      } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        const next =
+                          (i + (e.key === 'ArrowRight' ? 1 : -1) + examples.length) % examples.length;
+                        setSelected(next);
+                        document.getElementById(`mode-tab-${next}`)?.focus();
+                      }
+                    }}
+                  >
+                    {item.label}
+                    {selected === i && <ArrowRight size={15} />}
+                  </button>
+                ))}
+              </div>
+              <Link className="text-link" to={studyLink(example.route)}>
+                Попробовать с моей темой <ArrowUpRight size={17} />
+              </Link>
+            </div>
             <div
-              className="demo-tabs"
-              role="tablist"
-              aria-label="Примеры учебных режимов"
+              className="demo-window glass-surface"
+              id="mode-example"
+              role="tabpanel"
+              tabIndex={0}
+              aria-labelledby={`mode-tab-${selected}`}
             >
-              {examples.map((item, i) => (
-                <button
-                  key={item.label}
-                  type="button"
-                  role="tab"
-                  id={`mode-tab-${i}`}
-                  aria-controls="mode-example"
-                  aria-selected={selected === i}
-                  tabIndex={selected === i ? 0 : -1}
-                  onClick={() => setSelected(i)}
-                  onKeyDown={(e) => {
-                    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-                      e.preventDefault();
-                      const next =
-                        (i +
-                          (e.key === "ArrowRight" ? 1 : -1) +
-                          examples.length) %
-                        examples.length;
-                      setSelected(next);
-                      document.getElementById(`mode-tab-${next}`)?.focus();
-                    }
-                  }}
-                >
-                  {item.label}
-                  {selected === i && <ArrowRight size={15} />}
-                </button>
-              ))}
-            </div>
-            <Link className="text-link" to={studyLink(example.route)}>
-              Попробовать с моей темой <ArrowUpRight size={17} />
-            </Link>
-          </div>
-          <div
-            className="demo-window glass-surface"
-            id="mode-example"
-            role="tabpanel"
-            aria-labelledby={`mode-tab-${selected}`}
-          >
-            <div className="demo-window-top">
-              <span className="row">
-                <Sparkles size={18} />
-                <strong>aituto</strong>
-              </span>
-              <span className="example-label">Пример, не живой чат</span>
-              <span className="window-dots">
-                <i />
-                <i />
-                <i />
-              </span>
-            </div>
-            <div className="demo-window-body" key={selected}>
-              <span className="demo-subject">{example.tag}</span>
-              <div className="demo-user-message">
-                {example.prompt}
-                <span>Ты</span>
-              </div>
-              <div className="demo-ai-message">
-                <span className="demo-ai-icon">
+              <div className="demo-window-top">
+                <span className="row">
                   <Sparkles size={18} />
+                  <strong>aituto</strong>
                 </span>
-                <div>
-                  <small>AITUTO</small>
-                  <h3>{example.heading}</h3>
-                  <p>{example.text}</p>
-                  <div className="demo-insight">
-                    <span>
-                      <BookOpen size={16} />
-                    </span>
-                    {example.note}
-                  </div>
-                </div>
+                <span className="example-label">Пример, не живой чат</span>
+                <span className="window-dots">
+                  <i />
+                  <i />
+                  <i />
+                </span>
               </div>
-              <Link className="demo-note-action" to={studyLink("/notes")}>
-                <Plus size={14} />
-                Собирай свою базу знаний
-                <ArrowUpRight size={14} />
-              </Link>
+              <div className="demo-examples">
+                {examples.map((item, index) => (
+                  <div
+                    className="demo-window-body"
+                    key={item.route}
+                    inert={index !== selected}
+                    aria-hidden={index !== selected}
+                  >
+                    <span className="demo-subject">{item.tag}</span>
+                    <div className="demo-user-message">
+                      {item.prompt}
+                      <span>Ты</span>
+                    </div>
+                    <div className="demo-ai-message">
+                      <span className="demo-ai-icon">
+                        <Sparkles size={18} />
+                      </span>
+                      <div>
+                        <small>AITUTO</small>
+                        <h3>{item.heading}</h3>
+                        <p>{item.text}</p>
+                        <div className="demo-insight">
+                          <span>
+                            <BookOpen size={16} />
+                          </span>
+                          {item.note}
+                        </div>
+                      </div>
+                    </div>
+                    <Link className="demo-note-action" to={studyLink('/notes')}>
+                      <Plus size={14} />
+                      Собирай свою базу знаний
+                      <ArrowUpRight size={14} />
+                    </Link>
+                  </div>
+                ))}
+              </div>
+              <div className="demo-composer">
+                <span>А что хочешь понять ты?</span>
+                <Link to={studyLink(example.route)} aria-label="Задать свой вопрос">
+                  <ArrowUpRight size={20} />
+                </Link>
+              </div>
             </div>
-            <div className="demo-composer">
-              <span>А что хочешь понять ты?</span>
-              <Link
-                to={studyLink(example.route)}
-                aria-label="Задать свой вопрос"
-              >
-                <ArrowUpRight size={20} />
-              </Link>
-            </div>
-          </div>
-        </section>
-
+          </section>
+        </div>
         <section id="your-space" className="warm-language-section">
           <span className="warm-kicker">03 / ОБЪЯСНЕНИЕ, КОТОРОЕ БЛИЗКО</span>
           <h2>
@@ -489,18 +494,13 @@ export function LandingPage() {
             <br />с одного <em>вопроса.</em>
           </h2>
           <Link className="warm-button" to={start}>
-            Задать свой{" "}
+            Задать свой{' '}
             <span>
               <ArrowUpRight size={20} />
             </span>
           </Link>
           <div className="cta-orbit" aria-hidden="true" />
-          <Sparkles
-            className="cta-star"
-            size={70}
-            strokeWidth={0.7}
-            aria-hidden="true"
-          />
+          <Sparkles className="cta-star" size={70} strokeWidth={0.7} aria-hidden="true" />
         </section>
       </main>
       <footer className="warm-footer">

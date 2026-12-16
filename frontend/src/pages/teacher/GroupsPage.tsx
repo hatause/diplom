@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Users, Plus, Copy, Loader2, Search } from 'lucide-react';
 import { groupsApi, type Group, type StudentInGroup } from '@/api/groups';
 import { toast } from 'sonner';
@@ -7,6 +7,7 @@ import { errorText } from '@/api/companion';
 import { useAuthStore } from '@/store/auth.store';
 
 export default function GroupsPage() {
+  const reduceMotion = useReducedMotion();
   const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
@@ -158,7 +159,7 @@ export default function GroupsPage() {
             groups.map(group => (
               <motion.div
                 key={group.id}
-                whileHover={{ scale: 1.02 }}
+                whileHover={reduceMotion ? undefined : { scale: 1.02 }}
                 onClick={() => handleSelectGroup(group)}
                 className={`glass-panel p-4 rounded-xl cursor-pointer border ${selectedGroup?.id === group.id ? 'border-accent' : 'border-transparent'}`}
               >

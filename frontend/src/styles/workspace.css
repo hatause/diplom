@@ -1,0 +1,235 @@
+:root {
+  --ease-out: cubic-bezier(0.2, 0.75, 0.22, 1);
+  --ease-spring: cubic-bezier(0.21, 1.52, 0.42, 1);
+  --ease-flow: cubic-bezier(0.42, 0, 0.58, 1);
+  --micro: 200ms;
+  --section: 680ms;
+}
+.brand,
+.warm-wordmark {
+  font-family: var(--font-heading);
+  font-weight: 800;
+}
+.app-topbar {
+  border: 0;
+  font-size: 12px;
+}
+.app-sidebar {
+  border-color: var(--border-subtle);
+}
+.nav-label {
+  font-size: 10px;
+}
+.nav-item {
+  min-height: 44px;
+}
+.nav-item.active {
+  color: var(--text-accent);
+  background: var(--accent-bg);
+}
+.panel,
+.quick-card,
+.stat-card {
+  box-shadow: var(--glass-shadow);
+}
+.page-heading h1 {
+  letter-spacing: -0.052em;
+  font-weight: 750;
+}
+.tutor-banner {
+  background: var(--accent-gradient-subtle);
+}
+.tutor-banner h2 {
+  font-weight: 750;
+}
+.tutor-banner p {
+  font-size: 14px;
+}
+.quick-card {
+  border-radius: 17px;
+}
+.quick-card strong {
+  font-size: 13px;
+}
+.quick-card > span:last-child,
+.stat-card span,
+.lesson-row small,
+.task-row small,
+.ai-footnote {
+  font-size: 11px;
+}
+.button.primary {
+  background: var(--accent-gradient);
+}
+.button {
+  border-radius: 12px;
+}
+.chat-history {
+  padding: 15px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: 18px;
+}
+.history-list a,
+.empty-state p {
+  font-size: 12px;
+}
+.lesson-row strong,
+.task-row strong {
+  font-size: 13px;
+}
+.auth-page {
+  background: radial-gradient(ellipse at 50% 0%, var(--accent-bg), transparent 68%);
+}
+.auth-card {
+  border-radius: 24px;
+  box-shadow: 0 20px 64px #16327f10;
+}
+.auth-card h1 {
+  font-size: clamp(24px, 4vw, 31px);
+  font-weight: 780;
+  margin-bottom: 6px;
+}
+.auth-alert {
+  padding: 12px;
+  margin-bottom: 18px;
+  color: var(--error);
+  font-size: 14px;
+  background: var(--bg-secondary);
+  border-radius: 12px;
+}
+.auth-fields {
+  display: grid;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+.auth-names {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.auth-field {
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 0;
+}
+.auth-field span {
+  display: block;
+  position: relative;
+  margin-top: 6px;
+}
+.auth-field svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-tertiary);
+}
+.auth-field input {
+  padding: 13px 8px 13px 40px;
+  font-weight: 400;
+  min-width: 0;
+}
+.auth-field input::placeholder {
+  color: var(--text-tertiary);
+}
+.auth-field input:focus::placeholder {
+  color: transparent;
+}
+@media (max-width: 1250px) {
+  .history-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .study-tip {
+    margin-top: 15px;
+  }
+}
+@media (max-width: 768px) {
+  .app-sidebar {
+    visibility: hidden;
+  }
+  .app-sidebar.is-open {
+    visibility: visible;
+  }
+  .history-list {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 420px) {
+  .page-container {
+    padding: 24px 15px 40px;
+  }
+  .quick-card > span:last-child {
+    font-size: 10px;
+  }
+  .auth-card {
+    padding: 20px;
+  }
+  .auth-field input {
+    font-size: 16px;
+  }
+  .auth-names {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .quick-card,
+  .button,
+  .btn-gradient,
+  .icon-button {
+    transition:
+      transform var(--micro) var(--ease-spring),
+      background-color var(--micro);
+  }
+  .button:active,
+  .btn-gradient:active,
+  .icon-button:active {
+    transform: scale(0.975);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .quick-card:hover,
+  .button:hover,
+  .btn-gradient:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--glass-shadow-hover);
+  }
+  .icon-button:hover {
+    transform: scale(1.05);
+  }
+}
+.input-field,
+.btn-primary,
+.btn-secondary {
+  border: 1px solid var(--border-default);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  min-height: 44px;
+  padding: 11px 14px;
+  max-width: 100%;
+}
+.input-field::placeholder {
+  color: var(--text-tertiary);
+}
+.btn-primary,
+.btn-secondary {
+  font-weight: 600;
+}
+.btn-primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: white;
+}
+.btn-primary:not(:disabled):hover {
+  background: var(--accent-dark);
+}
+.btn-secondary:not(:disabled):hover {
+  background: var(--accent-bg);
+}
+.glass-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

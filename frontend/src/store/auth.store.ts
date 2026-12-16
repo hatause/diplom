@@ -1,3 +1,4 @@
+import { storage } from '@/store/storage';
 import { create } from 'zustand';
 import { api } from '@/api/client';
 
@@ -30,23 +31,26 @@ interface AuthState {
   setUser: (user: User | null) => void;
 }
 
+// Without a stored session there is no profile request to wait for.
+const initialToken = storage.getItem('aitutor-token');
+
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
-  accessToken: localStorage.getItem('aitutor-token'),
-  isLoading: true,
+  accessToken: initialToken,
+  isLoading: Boolean(initialToken),
   isAuthenticated: false,
 
   login: async (email, password) => {
     const { data } = await api.post('/auth/login', { email, password });
     const { user, accessToken } = data.data;
-    localStorage.setItem('aitutor-token', accessToken);
+    storage.setItem('aitutor-token', accessToken);
     set({ user, accessToken, isAuthenticated: true, isLoading: false });
   },
 
   register: async (regData) => {
     const { data } = await api.post('/auth/register', regData);
     const { user, accessToken } = data.data;
-    localStorage.setItem('aitutor-token', accessToken);
+    storage.setItem('aitutor-token', accessToken);
     set({ user, accessToken, isAuthenticated: true, isLoading: false });
   },
 
@@ -56,7 +60,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     } catch {
       // Local logout must succeed even when the backend is unavailable.
     }
-    localStorage.removeItem('aitutor-token');
+    storage.removeItem('aitutor-token');
     set({ user: null, accessToken: null, isAuthenticated: false, isLoading: false });
   },
 
@@ -64,10 +68,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     try {
       const { data } = await api.post('/auth/refresh');
       const { accessToken } = data.data;
-      localStorage.setItem('aitutor-token', accessToken);
+      storage.setItem('aitutor-token', accessToken);
       set({ accessToken });
     } catch {
-      localStorage.removeItem('aitutor-token');
+      storage.removeItem('aitutor-token');
       set({ user: null, accessToken: null, isAuthenticated: false, isLoading: false });
     }
   },

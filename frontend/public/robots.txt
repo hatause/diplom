@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /$
+Allow: /pc-lab$
+Allow: /pc-lab-assets/
+Allow: /assets/
+Allow: /aituto.svg
+Allow: /orbit
+Allow: /pc-lab-viewer.html
+Disallow: /

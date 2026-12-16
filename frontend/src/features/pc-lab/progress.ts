@@ -1,3 +1,4 @@
+import { storage } from '@/store/storage';
 export const PARTS = ['part-cpu','part-gpu','part-mobo','part-ram','part-ssd','part-psu','part-cooler','pc-case'];
 export const SLOTS = ['part-psu','part-mobo','part-cpu','part-ram','part-ssd','part-cooler','part-gpu','case-glass-panel'];
 export const FAULTS = ['TPM_BYPASS','INTEL_VMD_DRIVER','MBR_TO_GPT_DISKPART','OOBE_BYPASSNRO','INSUFFICIENT_SPACE','BOOT_ORDER'];
@@ -34,5 +35,5 @@ export function payload(p:Progress) {
 }
 export const cacheKey=(userId?:string)=>'aitutor-pc-lab-v1:'+(userId||'guest');
 export function readCache(key:string):{progress:Progress;dirty:boolean}|null {
- try {const item=JSON.parse(localStorage.getItem(key)||'null');return item?{progress:normalizeProgress(item.progress),dirty:item.dirty===true}:null;} catch {return null;}
+ try {const item=JSON.parse(storage.getItem(key)||'null');return item?{progress:normalizeProgress(item.progress),dirty:item.dirty===true}:null;} catch {return null;}
 }

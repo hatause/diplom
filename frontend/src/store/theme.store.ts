@@ -1,27 +1,29 @@
 import { create } from 'zustand';
+import { storage } from './storage';
 
+type Theme = 'light' | 'dark';
 interface ThemeState {
-  theme: 'light' | 'dark';
+  theme: Theme;
   toggle: () => void;
-  setTheme: (theme: 'light' | 'dark') => void;
+  setTheme: (theme: Theme) => void;
 }
 
-export const useThemeStore = create<ThemeState>((set) => ({
-  theme: (localStorage.getItem('aitutor-theme') as 'light' | 'dark') ||
-    'light',
-  toggle: () => set((state) => {
-    const next = state.theme === 'light' ? 'dark' : 'light';
-    localStorage.setItem('aitutor-theme', next);
-    document.documentElement.setAttribute('data-theme', next);
-    return { theme: next };
-  }),
-  setTheme: (theme) => {
-    localStorage.setItem('aitutor-theme', theme);
-    document.documentElement.setAttribute('data-theme', theme);
+function applyTheme(theme: Theme) {
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute(
+    'content', theme === 'dark' ? '#10131b' : '#f8f9fc',
+  );
+}
+
+const initial = storage.getItem('aitutor-theme') === 'dark' ? 'dark' : 'light';
+applyTheme(initial);
+
+export const useThemeStore = create<ThemeState>((set, get) => ({
+  theme: initial,
+  toggle: () => get().setTheme(get().theme === 'dark' ? 'light' : 'dark'),
+  setTheme(theme) {
+    storage.setItem('aitutor-theme', theme);
+    applyTheme(theme);
     set({ theme });
   },
 }));
-
-// Initialize theme on load
-const savedTheme = localStorage.getItem('aitutor-theme') as 'light' | 'dark' | null;
-document.documentElement.setAttribute('data-theme', savedTheme || 'light');

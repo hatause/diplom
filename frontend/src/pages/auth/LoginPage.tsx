@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { errorText } from '@/api/companion';
 import { useAuthStore } from '@/store/auth.store';
 import { LogIn, Mail, Lock, ArrowRight } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { AuthField } from './AuthField';
 
 export default function LoginPage() {
   const { login } = useAuthStore();
@@ -14,6 +14,7 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     setError('');
     setLoading(true);
     try {
@@ -27,68 +28,68 @@ export default function LoginPage() {
 
   return (
     <form onSubmit={handleSubmit}>
-      <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: 24, fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.03em', marginBottom: 6 }}>
-        Добро пожаловать
-      </h2>
+      <h1>Добро пожаловать</h1>
       <p style={{ color: 'var(--text-tertiary)', fontSize: 14, marginBottom: 28 }}>
         Войдите, чтобы продолжить обучение
       </p>
 
       {error && (
-        <motion.div
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          style={{
-            padding: '12px 16px', borderRadius: 14, marginBottom: 20,
-            background: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.15)',
-            color: 'var(--error)', fontSize: 13, fontWeight: 500,
-          }}
-        >
+        <p className="auth-alert" role="alert">
           {error}
-        </motion.div>
+        </p>
       )}
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 24 }}>
-        <div style={{ position: 'relative' }}>
-          <Mail size={16} style={{ position: 'absolute', left: 16, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-tertiary)' }} />
-          <input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="input-glass"
-            style={{ paddingLeft: 44 }}
-            required
-          />
-        </div>
-        <div style={{ position: 'relative' }}>
-          <Lock size={16} style={{ position: 'absolute', left: 16, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-tertiary)' }} />
-          <input
-            type="password"
-            placeholder="Пароль"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="input-glass"
-            style={{ paddingLeft: 44 }}
-            required
-          />
-        </div>
+      <div className="auth-fields">
+        <AuthField
+          icon={Mail}
+          type="email"
+          label="Email"
+          autoComplete="username"
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+        <AuthField
+          icon={Lock}
+          type="password"
+          label="Пароль"
+          autoComplete="current-password"
+          placeholder="Пароль"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
       </div>
-
-      <motion.button
-        whileHover={{ scale: 1.02 }}
-        whileTap={{ scale: 0.98 }}
+      <button
+        aria-busy={loading}
         type="submit"
         disabled={loading}
         className="btn-gradient"
         style={{
-          width: '100%', padding: '15px 20px', borderRadius: 16,
-          fontSize: 15, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
+          width: '100%',
+          padding: '15px 20px',
+          borderRadius: 16,
+          fontSize: 15,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 10,
           opacity: loading ? 0.7 : 1,
         }}
       >
         {loading ? (
-          <div style={{ width: 20, height: 20, border: '2px solid rgba(255,255,255,0.3)', borderTopColor: 'white', borderRadius: '50%', animation: 'spin 0.6s linear infinite' }} />
+          <div
+            role="status"
+            aria-label="Загрузка"
+            style={{
+              width: 20,
+              height: 20,
+              border: '2px solid rgba(255,255,255,0.3)',
+              borderTopColor: 'white',
+              borderRadius: '50%',
+              animation: 'spin 0.6s linear infinite',
+            }}
+          />
         ) : (
           <>
             <LogIn size={18} />
@@ -96,7 +97,7 @@ export default function LoginPage() {
             <ArrowRight size={16} style={{ marginLeft: 'auto' }} />
           </>
         )}
-      </motion.button>
+      </button>
 
       <p style={{ textAlign: 'center', marginTop: 24, fontSize: 13, color: 'var(--text-tertiary)' }}>
         Нет аккаунта?{' '}
